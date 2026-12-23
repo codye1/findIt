@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@/data/prisma";
 import { AdNotFoundError, type Ad, type AdInput } from "@/domain/ad";
 import type { AdRepository } from "@/domain/ad-repository";
+import type { SearchFilters } from "@/domain/ad-search";
 import type { Photo } from "@/domain/photo";
 import type { PrismaClient } from "@/generated/prisma/client";
 
@@ -10,6 +11,11 @@ const include = { photo: { select: { adId: true } } } as const;
 
 function toAd<T extends { photo: object | null }>({ photo, ...ad }: T) {
   return { ...ad, hasPhoto: photo !== null };
+}
+
+/** Prisma не екранує шаблони LIKE, тому `%` і `_` від користувача треба екранувати. */
+function escapeLike(value: string) {
+  return value.replace(/[\\%_]/g, "\\$&");
 }
 
 export class PrismaAdRepository implements AdRepository {
@@ -41,8 +47,22 @@ export class PrismaAdRepository implements AdRepository {
     return ad && toAd(ad);
   }
 
-  async findAll(): Promise<Ad[]> {
+  async search({ words = [], type, category, city, dateFrom, dateTo }: SearchFilters): Promise<Ad[]> {
+    const ignoreCase = "insensitive" as const;
     const ads = await this.client.ad.findMany({
+      // Незадані (undefined) умови Prisma пропускає.
+      where: {
+        type,
+        category: category ? { equals: escapeLike(category), mode: ignoreCase } : undefined,
+        city: city ? { equals: escapeLike(city), mode: ignoreCase } : undefined,
+        eventDate: { gte: dateFrom, lte: dateTo },
+        AND: words.map(escapeLike).map((word) => ({
+          OR: [
+            { title: { contains: word, mode: ignoreCase } },
+            { description: { contains: word, mode: ignoreCase } },
+          ],
+        })),
+      },
       include,
       orderBy: [{ eventDate: "desc" }, { createdAt: "desc" }],
     });
