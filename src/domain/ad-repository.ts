@@ -9,5 +9,6 @@ export interface AdRepository {
   delete(id: string, ownerId: string): Promise<void>;
   findById(id: string): Promise<Ad | null>;
   search(filters: SearchFilters): Promise<Ad[]>;
+  findByOwner(ownerId: string): Promise<Ad[]>;
   findPhoto(adId: string): Promise<Photo | null>;
 }

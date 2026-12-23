@@ -12,6 +12,8 @@ const target: Ad = {
   city: "Київ",
   place: "Парк",
   eventDate: new Date("2026-12-10"),
+  contactType: "PHONE",
+  contactValue: "+380501234567",
   createdAt: new Date(),
   updatedAt: new Date(),
   hasPhoto: false,

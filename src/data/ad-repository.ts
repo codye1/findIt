@@ -71,6 +71,15 @@ export class PrismaAdRepository implements AdRepository {
     return ads.map(toAd);
   }
 
+  async findByOwner(ownerId: string): Promise<Ad[]> {
+    const ads = await this.client.ad.findMany({
+      where: { ownerId },
+      include,
+      orderBy: [{ eventDate: "desc" }, { createdAt: "desc" }],
+    });
+    return ads.map(toAd);
+  }
+
   async findPhoto(adId: string): Promise<Photo | null> {
     const photo = await this.client.adPhoto.findUnique({ where: { adId } });
     // У базу потрапляють лише типи, перевірені `validatePhoto`.

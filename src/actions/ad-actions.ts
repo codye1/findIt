@@ -131,7 +131,8 @@ export async function deleteAd(
   }
 
   revalidatePath("/ads");
-  redirect("/ads");
+  // Лише відомі адреси: значення з форми не може перенаправити на чужий сайт.
+  redirect(readString(formData, "returnTo") === "/my-ads" ? "/my-ads" : "/ads");
 }
 
 function readString(formData: FormData, key: string): string {
@@ -158,5 +159,7 @@ function readFormValues(formData: FormData): AdFormValues {
     city: readString(formData, "city"),
     place: readString(formData, "place"),
     eventDate: readString(formData, "eventDate"),
+    contactType: readString(formData, "contactType"),
+    contactValue: readString(formData, "contactValue"),
   };
 }

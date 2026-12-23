@@ -39,6 +39,9 @@ export default function AuthNavigation() {
     <nav aria-label="Навігація" className="flex items-center gap-1 text-sm sm:gap-2">
       {session ? (
         <>
+          <Link className={navLink} href="/my-ads">
+            Мої<span className="max-sm:sr-only"> оголошення</span>
+          </Link>
           <span className="hidden max-w-40 truncate px-2 text-slate-500 sm:inline">{session.user.name}</span>
           <button className={navLink} disabled={pending} onClick={signOut} type="button">
             {pending ? "Вихід…" : "Вийти"}

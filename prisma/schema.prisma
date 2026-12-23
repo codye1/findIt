@@ -12,6 +12,13 @@ enum AdType {
   FOUND
 }
 
+enum ContactType {
+  EMAIL
+  TELEGRAM
+  PHONE
+  OTHER
+}
+
 model User {
   id            String    @id
   name          String
@@ -79,6 +86,8 @@ model Ad {
   city        String
   place       String?
   eventDate   DateTime @db.Date
+  contactType  ContactType
+  contactValue String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
