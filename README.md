@@ -30,10 +30,10 @@
    docker compose up -d db
    ```
 
-4. Створіть і застосуйте міграції, а також згенеруйте Prisma Client:
+4. Застосуйте міграції та згенеруйте Prisma Client:
 
    ```bash
-   npm run db:migrate -- --name initial_schema
+   npm run db:migrate
    npm run db:generate
    ```
 
@@ -45,9 +45,17 @@
 
 Застосунок буде доступний на <http://localhost:3000>. PostgreSQL доступний на порту `5433`, щоб не конфліктувати з локально встановленою базою на `5432`. Зупинити PostgreSQL можна командою `docker compose down`; дані залишаються у Docker volume `postgres_data`.
 
+## Оголошення й обліковий запис
+
+- Перелік: `/ads`; перегляд оголошення: `/ads/[id]`.
+- Створення доступне після входу або реєстрації; власник може редагувати й видаляти лише свої оголошення.
+- Реєстрація: `/sign-up`; вхід: `/sign-in`.
+
 ## Перевірки
 
 ```bash
+npm test
+npm run typecheck
 npm run lint
 npm run build
 ```
@@ -57,3 +65,16 @@ npm run build
 ```bash
 npx prisma migrate status
 ```
+
+## Структура
+
+- `src/domain` — правила: валідація, власник оголошення, інтерфейс `AdRepository`.
+- `src/data` — доступ до даних (Prisma) та автентифікація.
+- `src/actions` — Server Actions.
+- `src/components`, `src/app` — інтерфейс.
+
+## Відмінності від діаграми класів
+
+- `AdRepository.update` і `delete` приймають `ownerId`: умова власника є частиною самого запису в БД, тому чуже оголошення не зміниться навіть при помилці в перевірці вище.
+- `findAll` поки замість `search(filters)`: пошук і фільтри (FR-02) ще не реалізовані.
+- Валідатор — функція `validateAdInput`, а не клас `AdValidator` (KISS).
