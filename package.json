@@ -10,6 +10,8 @@
     "test": "vitest run",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
+    "seed:test": "node scripts/seed-test.mjs",
+    "measure": "node scripts/measure.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "postinstall": "prisma generate"
   },

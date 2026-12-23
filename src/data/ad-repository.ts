@@ -31,10 +31,12 @@ export class PrismaAdRepository implements AdRepository {
   }
 
   async update(id: string, ownerId: string, data: AdInput): Promise<Ad> {
-    const [ad] = await this.client.ad.updateManyAndReturn({ where: { id, ownerId }, data });
-    if (!ad) throw new AdNotFoundError();
-    const photoCount = await this.client.adPhoto.count({ where: { adId: id } });
-    return { ...ad, hasPhoto: photoCount > 0 };
+    // Одна транзакція: помилка читання не залишає зміну збереженою після повідомлення про невдачу.
+    return this.client.$transaction(async (transaction) => {
+      const { count } = await transaction.ad.updateMany({ where: { id, ownerId }, data });
+      if (count === 0) throw new AdNotFoundError();
+      return toAd(await transaction.ad.findUniqueOrThrow({ where: { id }, include }));
+    });
   }
 
   async delete(id: string, ownerId: string): Promise<void> {

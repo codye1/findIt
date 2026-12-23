@@ -14,6 +14,7 @@ rectangle "FindIt" {
   usecase "Створити оголошення" as UC1
   usecase "Редагувати своє оголошення" as UC3
   usecase "Видалити своє оголошення" as UC4
+  usecase "Переглянути мої оголошення\n(не реалізовано)" as UC11 #EEEEEE
 }
 Guest --> UC8
 Guest --> UC9
@@ -25,4 +26,5 @@ User --> UC10
 User --> UC1
 User --> UC3
 User --> UC4
+User --> UC11
 @enduml

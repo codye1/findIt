@@ -31,7 +31,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 Find<span className="text-emerald-700">It</span>
               </span>
             </Link>
-            <AuthNavigation />
+            <div className="flex items-center gap-1 sm:gap-2">
+              <Link
+                className={`${styles.focusRing} rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-950`}
+                href="/statistics"
+              >
+                Статистика
+              </Link>
+              <AuthNavigation />
+            </div>
           </div>
         </header>
         <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">{children}</main>
