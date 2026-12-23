@@ -14,7 +14,7 @@ const validValues: AdFormValues = {
 };
 
 describe("validateAdInput", () => {
-  it("приймає коректні дані та прибирає зайві пробіли", () => {
+  it("очищає коректні дані, відхиляє хибні та рахує «сьогодні» за Києвом", () => {
     expect(validateAdInput(validValues, NOW)).toEqual({
       success: true,
       data: {
@@ -27,21 +27,19 @@ describe("validateAdInput", () => {
         eventDate: new Date("2026-12-22T00:00:00Z"),
       },
     });
-  });
 
-  it("відхиляє порожнє обов'язкове поле та дату в майбутньому", () => {
-    const result = validateAdInput({ ...validValues, title: " ", eventDate: "2026-12-24" }, NOW);
+    // Порожнє обов'язкове поле та дата в майбутньому.
+    const rejected = validateAdInput({ ...validValues, title: " ", eventDate: "2026-12-24" }, NOW);
 
-    expect(result).toEqual({
+    expect(rejected).toEqual({
       success: false,
       errors: {
         title: "Вкажіть назву.",
         eventDate: "Дата події не може бути в майбутньому.",
       },
     });
-  });
 
-  it("вважає сьогоднішньою дату за київським часом, навіть коли в UTC ще вчора", () => {
+    // Після півночі в Києві дата вже нова, хоча в UTC ще вчора.
     const afterMidnightInKyiv = new Date("2026-12-23T22:30:00Z");
 
     const result = validateAdInput(

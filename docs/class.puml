@@ -1,8 +1,23 @@
 @startuml class
 skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor<<не реалізовано>> #EEEEEE
+  BorderColor<<не реалізовано>> #999999
+}
+legend top left
+  Сірі елементи та члени з позначкою «не реалізовано» є у SRS 1.3, але їх ще немає в коді.
+  <<module>> — набір функцій у модулі TypeScript, а не клас.
+endlegend
+
 enum AdType {
   LOST
   FOUND
+}
+enum ContactType <<не реалізовано>> {
+  EMAIL
+  TELEGRAM
+  PHONE
+  OTHER
 }
 class User {
   +id: string
@@ -23,38 +38,65 @@ class Ad {
   +description: string
   +category: string
   +city: string
-  +place?: string
+  +place: string | null
   +eventDate: Date
   +createdAt: Date
   +updatedAt: Date
+  +hasPhoto: boolean
+  .. не реалізовано ..
+  +contactType: ContactType
+  +contactValue: string
+}
+class Photo {
+  +mimeType: string
+  +data: Uint8Array
 }
 interface AdRepository {
-  +create(ownerId: string, data: AdInput): Promise<Ad>
-  +update(id: string, data: AdInput): Promise<Ad>
-  +delete(id: string): Promise<void>
-  +findById(id: string): Promise<Ad | null>
+  +create(ownerId, data: AdInput, photo?: Photo): Promise<Ad>
+  +update(id, ownerId, data: AdInput): Promise<Ad>
+  +delete(id, ownerId): Promise<void>
+  +findById(id): Promise<Ad | null>
   +search(filters: SearchFilters): Promise<Ad[]>
+  +findPhoto(adId): Promise<Photo | null>
+  .. не реалізовано ..
+  +findByOwner(ownerId): Promise<Ad[]>
 }
 class PrismaAdRepository
-class "AdActions" as Actions <<server actions>> {
-  +createAd(data: AdInput)
-  +updateAd(id: string, data: AdInput)
-  +deleteAd(id: string)
-  +searchAds(filters: SearchFilters)
-  +getMatches(id: string)
-  +getStatistics()
+class "ad-actions" as Actions <<server actions>> {
+  +createAd(state, formData)
+  +updateAd(state, formData)
+  +deleteAd(state, formData)
 }
-class AdValidator <<domain>> {
-  +validate(data: AdInput): ValidationResult
+class "Сторінки та route handler" as Pages <<server components>> {
+  /ads, /ads/[id], /ads/[id]/edit
+  /ads/[id]/photo, /statistics
+  .. не реалізовано ..
+  Мої оголошення
 }
-class MatchingService <<domain>> {
-  +findMatches(target: Ad, candidates: Ad[]): Match[]
+class "ad" as Validator <<module>> {
+  +validateAdInput(values): AdValidationResult
 }
-class TextSimilarity <<domain>> {
-  +compare(target: Ad, candidates: Ad[]): number[]
+class "photo" as PhotoRules <<module>> {
+  +validatePhoto(data): PhotoValidationResult
 }
-class StatisticsService <<domain>> {
-  +calculate(ads: Ad[]): Statistics
+class "ad-access" as Access <<module>> {
+  +isAdOwner(ad, userId): boolean
+}
+class "ad-search" as Search <<module>> {
+  +readSearchValues(params): SearchValues
+  +searchAds(repository, values): Promise<SearchResult>
+}
+class "matching/match" as Matching <<module>> {
+  +getMatches(repository, target): Promise<Match[]>
+  +findMatches(target, ads): Match[]
+}
+class "matching/tfidf, tokenize" as Text <<module>> {
+  +tokenize(text): string[]
+  +tfIdfVectors(documents): Vector[]
+  +cosineSimilarity(a, b): number
+}
+class "statistics" as Statistics <<module>> {
+  +calculateStatistics(ads): Statistics
 }
 class Match {
   +ad: Ad
@@ -64,17 +106,28 @@ class Match {
   +location: number
   +date: number
 }
+
 Ad --> AdType
+Ad ..> ContactType
 User "1" -- "0..*" Ad : власник
+Ad "1" -- "0..1" Photo
 Auth ..> User
-Actions ..> Auth : перевірка сесії
 AdRepository <|.. PrismaAdRepository
 AdRepository ..> Ad
 Actions --> AdRepository
-Actions ..> AdValidator
-Actions ..> MatchingService
-Actions ..> StatisticsService
-MatchingService --> TextSimilarity
-MatchingService ..> Match
+Actions ..> Auth : перевірка сесії
+Actions ..> Validator
+Actions ..> PhotoRules
+Actions ..> Access
+Pages --> AdRepository
+Pages ..> Auth
+Pages ..> Access
+Pages ..> Search
+Pages ..> Matching
+Pages ..> Statistics
+Search ..> AdRepository
+Matching ..> AdRepository
+Matching --> Text
+Matching ..> Match
 Match --> Ad
 @enduml

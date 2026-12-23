@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { deleteAd, updateAd } from "./ad-actions";
+import { redirect } from "next/navigation";
+import { createAd, deleteAd, updateAd } from "./ad-actions";
 
 const repository = vi.hoisted(() => ({
+  create: vi.fn(),
   findById: vi.fn(),
   update: vi.fn(),
   delete: vi.fn(),
@@ -38,5 +40,30 @@ describe("дії з чужим оголошенням", () => {
 
     expect(deletion.message).toBe("Ви можете видаляти лише власні оголошення.");
     expect(repository.delete).not.toHaveBeenCalled();
+  });
+});
+
+describe("помилка запису", () => {
+  it("показує повідомлення, зберігає введене й не переходить далі", async () => {
+    vi.clearAllMocks();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    repository.create.mockRejectedValue(new Error("connection lost"));
+    const formData = new FormData();
+    const values = {
+      type: "LOST",
+      title: "Гаманець",
+      description: "Чорний",
+      category: "Речі",
+      city: "Київ",
+      place: "",
+      eventDate: "2026-01-01",
+    };
+    for (const [key, value] of Object.entries(values)) formData.set(key, value);
+
+    const state = await createAd({}, formData);
+
+    expect(repository.create).toHaveBeenCalledOnce();
+    expect(state).toEqual({ message: "Не вдалося зберегти оголошення. Спробуйте ще раз.", values });
+    expect(redirect).not.toHaveBeenCalled();
   });
 });
