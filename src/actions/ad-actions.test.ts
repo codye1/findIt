@@ -28,17 +28,15 @@ describe("дії з чужим оголошенням", () => {
     repository.findById.mockResolvedValue({ id: "ad-1", ownerId: "owner" });
   });
 
-  it("не дозволяє його редагувати", async () => {
+  it("не дозволяє його ні редагувати, ні видалити", async () => {
     const state = await updateAd({}, formFor("ad-1"));
 
     expect(state.message).toBe("Ви можете редагувати лише власні оголошення.");
     expect(repository.update).not.toHaveBeenCalled();
-  });
 
-  it("не дозволяє його видалити", async () => {
-    const state = await deleteAd({}, formFor("ad-1"));
+    const deletion = await deleteAd({}, formFor("ad-1"));
 
-    expect(state.message).toBe("Ви можете видаляти лише власні оголошення.");
+    expect(deletion.message).toBe("Ви можете видаляти лише власні оголошення.");
     expect(repository.delete).not.toHaveBeenCalled();
   });
 });
