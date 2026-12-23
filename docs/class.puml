@@ -1,0 +1,80 @@
+@startuml class
+skinparam classAttributeIconSize 0
+enum AdType {
+  LOST
+  FOUND
+}
+class User {
+  +id: string
+  +name: string
+  +email: string
+}
+class "Better Auth" as Auth <<library>> {
+  +signUp()
+  +signIn()
+  +signOut()
+  +getSession(): Session | null
+}
+class Ad {
+  +id: string
+  +ownerId: string
+  +type: AdType
+  +title: string
+  +description: string
+  +category: string
+  +city: string
+  +place?: string
+  +eventDate: Date
+  +createdAt: Date
+  +updatedAt: Date
+}
+interface AdRepository {
+  +create(ownerId: string, data: AdInput): Promise<Ad>
+  +update(id: string, data: AdInput): Promise<Ad>
+  +delete(id: string): Promise<void>
+  +findById(id: string): Promise<Ad | null>
+  +search(filters: SearchFilters): Promise<Ad[]>
+}
+class PrismaAdRepository
+class "AdActions" as Actions <<server actions>> {
+  +createAd(data: AdInput)
+  +updateAd(id: string, data: AdInput)
+  +deleteAd(id: string)
+  +searchAds(filters: SearchFilters)
+  +getMatches(id: string)
+  +getStatistics()
+}
+class AdValidator <<domain>> {
+  +validate(data: AdInput): ValidationResult
+}
+class MatchingService <<domain>> {
+  +findMatches(target: Ad, candidates: Ad[]): Match[]
+}
+class TextSimilarity <<domain>> {
+  +compare(target: Ad, candidates: Ad[]): number[]
+}
+class StatisticsService <<domain>> {
+  +calculate(ads: Ad[]): Statistics
+}
+class Match {
+  +ad: Ad
+  +score: number
+  +text: number
+  +category: number
+  +location: number
+  +date: number
+}
+Ad --> AdType
+User "1" -- "0..*" Ad : власник
+Auth ..> User
+Actions ..> Auth : перевірка сесії
+AdRepository <|.. PrismaAdRepository
+AdRepository ..> Ad
+Actions --> AdRepository
+Actions ..> AdValidator
+Actions ..> MatchingService
+Actions ..> StatisticsService
+MatchingService --> TextSimilarity
+MatchingService ..> Match
+Match --> Ad
+@enduml

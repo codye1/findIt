@@ -1,0 +1,28 @@
+@startuml use-case
+left to right direction
+actor "Гість" as Guest
+actor "Авторизований користувач" as User
+User --|> Guest
+rectangle "FindIt" {
+  usecase "Зареєструватися" as UC8
+  usecase "Увійти" as UC9
+  usecase "Вийти" as UC10
+  usecase "Переглянути оголошення" as UC2
+  usecase "Шукати й фільтрувати" as UC5
+  usecase "Переглянути потенційні збіги" as UC6
+  usecase "Переглянути статистику" as UC7
+  usecase "Створити оголошення" as UC1
+  usecase "Редагувати своє оголошення" as UC3
+  usecase "Видалити своє оголошення" as UC4
+}
+Guest --> UC8
+Guest --> UC9
+Guest --> UC2
+Guest --> UC5
+Guest --> UC6
+Guest --> UC7
+User --> UC10
+User --> UC1
+User --> UC3
+User --> UC4
+@enduml
