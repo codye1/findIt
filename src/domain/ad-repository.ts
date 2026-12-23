@@ -1,4 +1,5 @@
 import type { Ad, AdInput } from "./ad";
+import type { SearchFilters } from "./ad-search";
 import type { Photo } from "./photo";
 
 export interface AdRepository {
@@ -7,6 +8,6 @@ export interface AdRepository {
   update(id: string, ownerId: string, data: AdInput): Promise<Ad>;
   delete(id: string, ownerId: string): Promise<void>;
   findById(id: string): Promise<Ad | null>;
-  findAll(): Promise<Ad[]>;
+  search(filters: SearchFilters): Promise<Ad[]>;
   findPhoto(adId: string): Promise<Photo | null>;
 }
