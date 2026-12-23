@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AdMatches } from "@/components/ad-matches";
 import { AdPhoto } from "@/components/ad-photo";
 import DeleteAdForm from "@/components/delete-ad-form";
 import { EventDate } from "@/components/event-date";
@@ -58,6 +59,9 @@ async function AdDetailContent({ params }: Pick<PageProps<"/ads/[id]">, "params"
           </div>
         )}
       </article>
+      <Suspense fallback={<Skeleton label="Пошук збігів…" />}>
+        <AdMatches ad={ad} />
+      </Suspense>
     </div>
   );
 }
