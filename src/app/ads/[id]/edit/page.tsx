@@ -9,6 +9,7 @@ import { adRepository } from "@/data/ad-repository";
 import { getOptionalSession } from "@/data/auth-session";
 import { toIsoDate } from "@/domain/ad";
 import { isAdOwner } from "@/domain/ad-access";
+import { CONTACT_NOT_SPECIFIED } from "@/domain/contact";
 
 export const metadata: Metadata = { title: "Редагування оголошення" };
 
@@ -43,6 +44,9 @@ async function EditAdContent({ params }: Pick<PageProps<"/ads/[id]/edit">, "para
           city: ad.city,
           place: ad.place ?? "",
           eventDate: toIsoDate(ad.eventDate),
+          // Для старого оголошення без контакту власник обирає спосіб і вводить дані заново.
+          contactType: ad.contactValue === CONTACT_NOT_SPECIFIED ? "" : ad.contactType,
+          contactValue: ad.contactValue === CONTACT_NOT_SPECIFIED ? "" : ad.contactValue,
         }}
       />
     </section>

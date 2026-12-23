@@ -1,11 +1,6 @@
 @startuml class
 skinparam classAttributeIconSize 0
-skinparam class {
-  BackgroundColor<<не реалізовано>> #EEEEEE
-  BorderColor<<не реалізовано>> #999999
-}
 legend top left
-  Сірі елементи та члени з позначкою «не реалізовано» є у SRS 1.3, але їх ще немає в коді.
   <<module>> — набір функцій у модулі TypeScript, а не клас.
 endlegend
 
@@ -13,7 +8,7 @@ enum AdType {
   LOST
   FOUND
 }
-enum ContactType <<не реалізовано>> {
+enum ContactType {
   EMAIL
   TELEGRAM
   PHONE
@@ -43,7 +38,6 @@ class Ad {
   +createdAt: Date
   +updatedAt: Date
   +hasPhoto: boolean
-  .. не реалізовано ..
   +contactType: ContactType
   +contactValue: string
 }
@@ -58,7 +52,6 @@ interface AdRepository {
   +findById(id): Promise<Ad | null>
   +search(filters: SearchFilters): Promise<Ad[]>
   +findPhoto(adId): Promise<Photo | null>
-  .. не реалізовано ..
   +findByOwner(ownerId): Promise<Ad[]>
 }
 class PrismaAdRepository
@@ -69,9 +62,7 @@ class "ad-actions" as Actions <<server actions>> {
 }
 class "Сторінки та route handler" as Pages <<server components>> {
   /ads, /ads/[id], /ads/[id]/edit
-  /ads/[id]/photo, /statistics
-  .. не реалізовано ..
-  Мої оголошення
+  /ads/[id]/photo, /statistics, /my-ads
 }
 class "ad" as Validator <<module>> {
   +validateAdInput(values): AdValidationResult
@@ -79,8 +70,13 @@ class "ad" as Validator <<module>> {
 class "photo" as PhotoRules <<module>> {
   +validatePhoto(data): PhotoValidationResult
 }
+class "contact" as Contact <<module>> {
+  +getContactError(type, value): string | null
+  +getContactHref(type, value): string | null
+}
 class "ad-access" as Access <<module>> {
   +isAdOwner(ad, userId): boolean
+  +findOwnAds(repository, userId): Promise<Ad[] | null>
 }
 class "ad-search" as Search <<module>> {
   +readSearchValues(params): SearchValues
@@ -108,7 +104,10 @@ class Match {
 }
 
 Ad --> AdType
-Ad ..> ContactType
+Ad --> ContactType
+Validator ..> Contact
+Pages ..> Contact
+Access ..> AdRepository
 User "1" -- "0..*" Ad : власник
 Ad "1" -- "0..1" Photo
 Auth ..> User

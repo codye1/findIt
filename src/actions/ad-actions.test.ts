@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { redirect } from "next/navigation";
+import { findOwnAds } from "@/domain/ad-access";
 import { createAd, deleteAd, updateAd } from "./ad-actions";
 
 const repository = vi.hoisted(() => ({
@@ -7,6 +8,7 @@ const repository = vi.hoisted(() => ({
   findById: vi.fn(),
   update: vi.fn(),
   delete: vi.fn(),
+  findByOwner: vi.fn(),
 }));
 
 vi.mock("@/data/ad-repository", () => ({ adRepository: repository }));
@@ -40,6 +42,12 @@ describe("дії з чужим оголошенням", () => {
 
     expect(deletion.message).toBe("Ви можете видаляти лише власні оголошення.");
     expect(repository.delete).not.toHaveBeenCalled();
+
+    // «Мої оголошення»: запит лише за власником із сесії, для гостя запиту немає.
+    expect(await findOwnAds(repository, undefined)).toBeNull();
+    expect(repository.findByOwner).not.toHaveBeenCalled();
+    await findOwnAds(repository, "intruder");
+    expect(repository.findByOwner).toHaveBeenCalledExactlyOnceWith("intruder");
   });
 });
 
@@ -57,6 +65,8 @@ describe("помилка запису", () => {
       city: "Київ",
       place: "",
       eventDate: "2026-01-01",
+      contactType: "PHONE",
+      contactValue: "+380501234567",
     };
     for (const [key, value] of Object.entries(values)) formData.set(key, value);
 

@@ -11,6 +11,8 @@ const validValues: AdFormValues = {
   city: "Київ",
   place: "",
   eventDate: "2026-12-22",
+  contactType: "TELEGRAM",
+  contactValue: " @olena_demo ",
 };
 
 describe("validateAdInput", () => {
@@ -25,6 +27,8 @@ describe("validateAdInput", () => {
         city: "Київ",
         place: null,
         eventDate: new Date("2026-12-22T00:00:00Z"),
+        contactType: "TELEGRAM",
+        contactValue: "@olena_demo",
       },
     });
 
@@ -48,5 +52,28 @@ describe("validateAdInput", () => {
     );
 
     expect(result.success).toBe(true);
+
+    // Контакт: кожен спосіб має свій формат, межі включно.
+    const accepts = (contactType: string, contactValue: string) =>
+      validateAdInput({ ...validValues, contactType, contactValue }, NOW).success;
+    const valid = {
+      EMAIL: ["a.b+c@mail.example.ua"],
+      TELEGRAM: ["@abcde", `@${"a".repeat(32)}`],
+      PHONE: ["1234567", "+123456789012345"],
+      OTHER: ["Viber: Олена"],
+    };
+    const invalid = {
+      EMAIL: ["a@b", "a b@c.ua", "@c.ua"],
+      TELEGRAM: ["abcde", "@abcd", `@${"a".repeat(33)}`, "@олена"],
+      PHONE: ["123456", "1234567890123456", "050 123 45 67", "38+0501234567"],
+      OTHER: ["   ", "Контакт не вказано"],
+      SKYPE: ["olena"],
+    };
+    for (const [type, values] of Object.entries(valid)) {
+      for (const value of values) expect(accepts(type, value), `${type} ${value}`).toBe(true);
+    }
+    for (const [type, values] of Object.entries(invalid)) {
+      for (const value of values) expect(accepts(type, value), `${type} ${value}`).toBe(false);
+    }
   });
 });

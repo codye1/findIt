@@ -26,6 +26,12 @@ const details = ["брелок", "чохол", "подряпина", "напис
 const categories = ["Особисті речі", "Ключі", "Електроніка", "Документи", "Одяг"];
 const cities = ["Київ", "Львів", "Одеса", "Харків", "Ужгород"];
 const places = [null, "вокзал", "парк", "ринок", "університет"];
+const contacts = [
+  (i) => ["EMAIL", `seed${i}@example.com`],
+  (i) => ["TELEGRAM", `@seed_user_${i}`],
+  (i) => ["PHONE", `+38000${String(i).padStart(7, "0")}`],
+  (i) => ["OTHER", `Вигаданий контакт №${i}`],
+];
 
 // Значення залежать лише від номера, тому набір однаковий при кожному запуску.
 const pick = (list, index) => list[index % list.length];
@@ -35,7 +41,10 @@ const rows = Array.from({ length: AD_COUNT }, (_, i) => {
   const item = pick(items, pair);
   const color = pick(colors, pair * 3);
   const extra = [0, 1, 2, 3, 4, 5].map((n) => pick(details, pair * (n + 2) + n));
+  const [contactType, contactValue] = pick(contacts, i)(i);
   return {
+    contactType,
+    contactValue,
     id: `seed-${i}`,
     ownerId: "seed-owner",
     type: i % 2 === 0 ? "LOST" : "FOUND",

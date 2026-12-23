@@ -13,6 +13,7 @@ import {
   type AdField,
   type AdFormValues,
 } from "@/domain/ad";
+import { CONTACT_TYPE_LABELS } from "@/domain/contact";
 import { PHOTO_MAX_BYTES, PHOTO_TOO_LARGE_MESSAGE, PHOTO_TYPES } from "@/domain/photo";
 
 const initialState: AdActionState = {};
@@ -58,11 +59,12 @@ function AdFormFields({ adId, initialValues }: AdFormProps) {
       <div className="grid gap-5 sm:grid-cols-2">
         <Field {...error("type")} label="Тип оголошення">
           <select
+            // React не оновлює defaultValue у <select> після монтування, тому потрібен key.
+            // Він має стояти перед spread, інакше React попереджає про відсутні key в option.
+            key={values?.type}
             {...fieldA11y(fieldId("type"), errors.type)}
             className={styles.field}
             defaultValue={values?.type ?? ""}
-            // React не оновлює defaultValue у <select> після монтування.
-            key={values?.type}
             name="type"
             required
           >
@@ -98,6 +100,30 @@ function AdFormFields({ adId, initialValues }: AdFormProps) {
         </Field>
         <Field {...error("place")} className="sm:col-span-2" label="Місце" optional>
           <input {...textField("place", "Наприклад, біля автовокзалу")} />
+        </Field>
+        <Field {...error("contactType")} label="Спосіб контакту">
+          <select
+            // React не оновлює defaultValue у <select> після монтування, тому потрібен key.
+            // Він має стояти перед spread, інакше React попереджає про відсутні key в option.
+            key={values?.contactType}
+            {...fieldA11y(fieldId("contactType"), errors.contactType)}
+            className={styles.field}
+            defaultValue={values?.contactType ?? ""}
+            name="contactType"
+            required
+          >
+            <option disabled value="">
+              Оберіть спосіб
+            </option>
+            {Object.entries(CONTACT_TYPE_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field {...error("contactValue")} label="Контактні дані (видно всім)">
+          <input {...textField("contactValue", "name@example.com, @username або +380501234567")} />
         </Field>
         <Field {...error("description")} className="sm:col-span-2" label="Опис">
           <textarea

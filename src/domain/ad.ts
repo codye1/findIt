@@ -1,3 +1,5 @@
+import { getContactError, isContactType, type ContactType } from "./contact";
+
 export type AdType = "LOST" | "FOUND";
 
 export const AD_TYPE_LABELS: Record<AdType, string> = {
@@ -11,6 +13,7 @@ export const AD_LIMITS = {
   category: 60,
   city: 80,
   place: 150,
+  contactValue: 200,
 } as const;
 
 /** «Сьогодні» визначається за часом України, а не за UTC сервера. */
@@ -24,6 +27,8 @@ export interface AdInput {
   city: string;
   place: string | null;
   eventDate: Date;
+  contactType: ContactType;
+  contactValue: string;
 }
 
 export interface Ad extends AdInput {
@@ -86,6 +91,15 @@ export function validateAdInput(values: AdFormValues, now: Date = new Date()): A
   const category = readText("category", "Вкажіть категорію.");
   const city = readText("city", "Вкажіть населений пункт.");
   const place = readText("place");
+  const contactValue = readText("contactValue", "Вкажіть контактні дані.");
+
+  const contactType = isContactType(values.contactType) ? values.contactType : null;
+  if (!contactType) {
+    errors.contactType = "Оберіть спосіб контакту.";
+  } else if (contactValue && !errors.contactValue) {
+    const contactError = getContactError(contactType, contactValue);
+    if (contactError) errors.contactValue = contactError;
+  }
 
   const type = values.type === "LOST" || values.type === "FOUND" ? values.type : null;
   if (!type) errors.type = "Оберіть тип оголошення.";
@@ -97,12 +111,22 @@ export function validateAdInput(values: AdFormValues, now: Date = new Date()): A
     errors.eventDate = "Дата події не може бути в майбутньому.";
   }
 
-  if (!type || !eventDate || Object.keys(errors).length > 0) {
+  if (!type || !eventDate || !contactType || Object.keys(errors).length > 0) {
     return { success: false, errors };
   }
 
   return {
     success: true,
-    data: { type, title, description, category, city, place: place || null, eventDate },
+    data: {
+      type,
+      title,
+      description,
+      category,
+      city,
+      place: place || null,
+      eventDate,
+      contactType,
+      contactValue,
+    },
   };
 }

@@ -7,7 +7,13 @@ import { styles } from "@/components/ui/styles";
 
 const initialState: AdActionState = {};
 
-export default function DeleteAdForm({ adId }: { adId: string }) {
+interface DeleteAdFormProps {
+  adId: string;
+  /** Куди перейти після видалення. */
+  returnTo?: "/ads" | "/my-ads";
+}
+
+export default function DeleteAdForm({ adId, returnTo = "/ads" }: DeleteAdFormProps) {
   const [state, formAction, pending] = useActionState(deleteAd, initialState);
 
   return (
@@ -21,6 +27,7 @@ export default function DeleteAdForm({ adId }: { adId: string }) {
       }}
     >
       <input name="id" type="hidden" value={adId} />
+      <input name="returnTo" type="hidden" value={returnTo} />
       <button className={styles.buttonDanger} disabled={pending} type="submit">
         {pending ? "Видалення…" : "Видалити"}
       </button>

@@ -11,6 +11,7 @@ import { styles } from "@/components/ui/styles";
 import { adRepository } from "@/data/ad-repository";
 import { getOptionalSession } from "@/data/auth-session";
 import { isAdOwner } from "@/domain/ad-access";
+import { CONTACT_TYPE_LABELS, getContactHref } from "@/domain/contact";
 
 export default function AdDetailPage({ params }: PageProps<"/ads/[id]">) {
   return (
@@ -24,6 +25,8 @@ async function AdDetailContent({ params }: Pick<PageProps<"/ads/[id]">, "params"
   const { id } = await params;
   const [ad, session] = await Promise.all([adRepository.findById(id), getOptionalSession()]);
   if (!ad) notFound();
+
+  const contactHref = getContactHref(ad.contactType, ad.contactValue);
 
   const details = [
     { term: "Категорія", value: ad.category },
@@ -50,6 +53,20 @@ async function AdDetailContent({ params }: Pick<PageProps<"/ads/[id]">, "params"
             </div>
           ))}
         </dl>
+        <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+          <h2 className="text-xs font-bold tracking-wider text-slate-500 uppercase">
+            Контакт · {CONTACT_TYPE_LABELS[ad.contactType]}
+          </h2>
+          <p className="mt-1 font-semibold wrap-anywhere whitespace-pre-wrap text-slate-900">
+            {contactHref ? (
+              <a className={styles.link} href={contactHref}>
+                {ad.contactValue}
+              </a>
+            ) : (
+              ad.contactValue
+            )}
+          </p>
+        </div>
         {isAdOwner(ad, session?.user.id) && (
           <div className="mt-6 flex flex-wrap items-start gap-3 border-t border-slate-200 pt-5">
             <Link className={styles.buttonSecondary} href={`/ads/${ad.id}/edit`}>

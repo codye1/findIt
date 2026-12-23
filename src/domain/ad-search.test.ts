@@ -31,6 +31,8 @@ const base: Ad = {
   city: "Київ",
   place: null,
   eventDate: new Date("2026-12-10"),
+  contactType: "PHONE",
+  contactValue: "+380501234567",
   createdAt: new Date(),
   updatedAt: new Date(),
   hasPhoto: false,
