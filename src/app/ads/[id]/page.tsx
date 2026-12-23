@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AdPhoto } from "@/components/ad-photo";
 import DeleteAdForm from "@/components/delete-ad-form";
 import { EventDate } from "@/components/event-date";
 import { TypeBadge } from "@/components/type-badge";
@@ -38,6 +39,7 @@ async function AdDetailContent({ params }: Pick<PageProps<"/ads/[id]">, "params"
       <article className={`${styles.card} p-5 sm:p-8`}>
         <TypeBadge type={ad.type} />
         <h1 className="mt-4 text-3xl font-bold tracking-tight wrap-break-word text-slate-950">{ad.title}</h1>
+        {ad.hasPhoto && <AdPhoto ad={ad} className="mt-5 aspect-4/3 rounded-2xl" />}
         <p className="mt-4 leading-7 wrap-break-word whitespace-pre-wrap text-slate-700">{ad.description}</p>
         <dl className="mt-7 grid gap-4 rounded-2xl bg-slate-50 p-5 sm:grid-cols-2">
           {details.map(({ term, value }) => (

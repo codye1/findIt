@@ -13,6 +13,7 @@ import {
   type AdField,
   type AdFormValues,
 } from "@/domain/ad";
+import { PHOTO_MAX_BYTES, PHOTO_TOO_LARGE_MESSAGE, PHOTO_TYPES } from "@/domain/photo";
 
 const initialState: AdActionState = {};
 
@@ -109,6 +110,29 @@ function AdFormFields({ adId, initialValues }: AdFormProps) {
             required
           />
         </Field>
+        {!adId && (
+          <Field
+            className="sm:col-span-2"
+            error={errors.photo}
+            id={`${uid}-photo`}
+            label="Фото (JPEG, PNG або WebP, до 5 МБ)"
+            optional
+          >
+            <input
+              {...fieldA11y(`${uid}-photo`, errors.photo)}
+              accept={PHOTO_TYPES.join(",")}
+              className={styles.field}
+              name="photo"
+              // Завеликий файл перевищив би обмеження запиту ще до серверної перевірки.
+              onChange={({ currentTarget: input }) => {
+                const tooLarge = (input.files?.[0]?.size ?? 0) > PHOTO_MAX_BYTES;
+                input.setCustomValidity(tooLarge ? PHOTO_TOO_LARGE_MESSAGE : "");
+                input.reportValidity();
+              }}
+              type="file"
+            />
+          </Field>
+        )}
       </div>
       <Alert message={state.message} />
       <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">

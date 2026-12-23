@@ -11,6 +11,12 @@ import {
   type AdFormValues,
 } from "@/domain/ad";
 import { isAdOwner } from "@/domain/ad-access";
+import {
+  PHOTO_MAX_BYTES,
+  PHOTO_TOO_LARGE_MESSAGE,
+  validatePhoto,
+  type PhotoValidationResult,
+} from "@/domain/photo";
 
 export interface AdActionState {
   message?: string;
@@ -35,11 +41,17 @@ export async function createAd(
     }
 
     const validation = validateAdInput(values);
-    if (!validation.success) {
-      return { message: "Перевірте заповнені поля.", errors: validation.errors, values };
+    const photo = await readPhoto(formData);
+    if (!validation.success || photo?.success === false) {
+      const errors: AdFieldErrors = validation.success ? {} : validation.errors;
+      if (photo) {
+        // Браузер очищає вибраний файл після відправлення форми.
+        errors.photo = photo.success ? "Оберіть фото ще раз." : photo.error;
+      }
+      return { message: "Перевірте заповнені поля.", errors, values };
     }
 
-    adId = (await adRepository.create(session.user.id, validation.data)).id;
+    adId = (await adRepository.create(session.user.id, validation.data, photo?.photo)).id;
   } catch (error) {
     console.error("Failed to create ad", error);
     return { message: "Не вдалося зберегти оголошення. Спробуйте ще раз.", values };
@@ -125,6 +137,16 @@ export async function deleteAd(
 function readString(formData: FormData, key: string): string {
   const value = formData.get(key);
   return typeof value === "string" ? value : "";
+}
+
+/** `null`, якщо фото не додано: порожнє поле файлу надсилає файл нульового розміру. */
+async function readPhoto(formData: FormData): Promise<PhotoValidationResult | null> {
+  const file = formData.get("photo");
+  if (!(file instanceof File) || file.size === 0) return null;
+  // Розмір перевіряється до читання файлу в пам'ять.
+  if (file.size > PHOTO_MAX_BYTES) return { success: false, error: PHOTO_TOO_LARGE_MESSAGE };
+
+  return validatePhoto(new Uint8Array(await file.arrayBuffer()));
 }
 
 function readFormValues(formData: FormData): AdFormValues {

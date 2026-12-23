@@ -31,13 +31,14 @@ export interface Ad extends AdInput {
   ownerId: string;
   createdAt: Date;
   updatedAt: Date;
+  hasPhoto: boolean;
 }
 
 export type AdFormValues = Record<keyof AdInput, string>;
 
 export type AdField = keyof AdFormValues;
 
-export type AdFieldErrors = Partial<Record<AdField, string>>;
+export type AdFieldErrors = Partial<Record<AdField | "photo", string>>;
 
 export type AdValidationResult =
   | { success: true; data: AdInput }

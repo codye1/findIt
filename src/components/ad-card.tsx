@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdPhoto } from "@/components/ad-photo";
 import { EventDate } from "@/components/event-date";
 import { TypeBadge } from "@/components/type-badge";
 import { styles } from "@/components/ui/styles";
@@ -10,6 +11,7 @@ export function AdCard({ ad }: { ad: Ad }) {
       className={`${styles.card} ${styles.focusRing} group flex h-full flex-col p-5 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-lg`}
       href={`/ads/${ad.id}`}
     >
+      {ad.hasPhoto && <AdPhoto ad={ad} className="mb-4 aspect-4/3 rounded-xl" />}
       <div>
         <TypeBadge type={ad.type} />
       </div>

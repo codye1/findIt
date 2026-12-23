@@ -82,7 +82,16 @@ model Ad {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  photo       AdPhoto?
 
   @@index([ownerId])
   @@index([eventDate, createdAt])
+}
+
+/// Окрема таблиця, щоб вміст файлу не читався разом зі списком оголошень.
+model AdPhoto {
+  adId     String @id
+  mimeType String
+  data     Bytes
+  ad       Ad     @relation(fields: [adId], references: [id], onDelete: Cascade)
 }
